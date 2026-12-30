@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: kiwi-crush
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: FLAG
+        value: COOKIES{sw33t_cru5h_m4st3r}
+      - key: PORT
+        value: 10000

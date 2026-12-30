@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b5e20">
+  <title>Sugar Crumbs</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button id="menu-btn" class="icon-btn" aria-label="Open menu">&#9776;</button>
+      <div class="stat"><span class="label">Level</span><span id="hud-level" class="value">-</span></div>
+      <div class="stat"><span class="label">Moves</span><span id="hud-moves" class="value">-</span></div>
+      <div class="stat goal"><span class="label">Goal</span><span id="hud-goal" class="value">-</span></div>
+      <div class="stat"><span class="label">Score</span><span id="hud-score" class="value">0</span></div>
+    </header>
+
+    <main id="stage">
+      <div id="board-wrap">
+        <div id="board" tabindex="0" role="grid" aria-label="Cookie board. Arrow keys move, Space picks up a cookie, then an arrow swaps it.">
+          <div id="tiles"></div>
+          <div id="blockers"></div>
+          <div id="pieces"></div>
+          <div id="cursor" aria-hidden="true"></div>
+          <div id="fx" aria-hidden="true"></div>
+        </div>
+      </div><!-- /board-wrap -->
+
+      <!-- Right mascot: Kiwi slice -->
+      <div id="mascot-right" class="mascot" aria-hidden="true">
+        <svg id="kiwi-svg" viewBox="0 0 160 190" xmlns="http://www.w3.org/2000/svg">
+          <!-- shadow -->
+          <ellipse cx="80" cy="182" rx="38" ry="7" fill="rgba(27,94,32,.18)"/>
+          <!-- body: outer ring (brown skin edge) -->
+          <circle cx="80" cy="88" r="72" fill="#5d4037"/>
+          <!-- white pith ring -->
+          <circle cx="80" cy="88" r="66" fill="#f9fbe7"/>
+          <!-- green flesh -->
+          <circle cx="80" cy="88" r="60" fill="#8bc34a"/>
+          <!-- inner pale zone -->
+          <circle cx="80" cy="88" r="40" fill="#c5e1a5"/>
+          <!-- seed lines radiating from centre -->
+          <g stroke="#558b2f" stroke-width="1.4" opacity=".6">
+            <line x1="80" y1="48" x2="80" y2="88"/>
+            <line x1="80" y1="128" x2="80" y2="88"/>
+            <line x1="40" y1="88" x2="80" y2="88"/>
+            <line x1="120" y1="88" x2="80" y2="88"/>
+            <line x1="51" y1="59" x2="80" y2="88"/>
+            <line x1="109" y1="59" x2="80" y2="88"/>
+            <line x1="51" y1="117" x2="80" y2="88"/>
+            <line x1="109" y1="117" x2="80" y2="88"/>
+          </g>
+          <!-- seeds -->
+          <g fill="#3e2723">
+            <ellipse cx="80" cy="50" rx="4.5" ry="2.8" transform="rotate(0  80 88)"/>
+            <ellipse cx="80" cy="50" rx="4.5" ry="2.8" transform="rotate(45  80 88)"/>
+            <ellipse cx="80" cy="50" rx="4.5" ry="2.8" transform="rotate(90  80 88)"/>
+            <ellipse cx="80" cy="50" rx="4.5" ry="2.8" transform="rotate(135 80 88)"/>
+            <ellipse cx="80" cy="50" rx="4.5" ry="2.8" transform="rotate(180 80 88)"/>
+            <ellipse cx="80" cy="50" rx="4.5" ry="2.8" transform="rotate(225 80 88)"/>
+            <ellipse cx="80" cy="50" rx="4.5" ry="2.8" transform="rotate(270 80 88)"/>
+            <ellipse cx="80" cy="50" rx="4.5" ry="2.8" transform="rotate(315 80 88)"/>
+          </g>
+          <!-- centre dot -->
+          <circle cx="80" cy="88" r="7" fill="#f9fbe7" stroke="#8bc34a" stroke-width="1.5"/>
+          <circle cx="80" cy="88" r="3.5" fill="#c5e1a5"/>
+          <!-- face (clipped inside circle) -->
+          <g class="kiwi-eyes">
+            <circle cx="68" cy="82" r="6"   fill="#fff"/>
+            <circle cx="92" cy="82" r="6"   fill="#fff"/>
+            <circle cx="68.8" cy="82.7" r="3" fill="#1a3a1a"/>
+            <circle cx="92.8" cy="82.7" r="3" fill="#1a3a1a"/>
+            <circle cx="67.5" cy="81.3" r="1.1" fill="#fff"/>
+            <circle cx="91.5" cy="81.3" r="1.1" fill="#fff"/>
+          </g>
+          <ellipse cx="61"  cy="91" rx="5" ry="3" fill="#66bb6a" opacity=".6"/>
+          <ellipse cx="99"  cy="91" rx="5" ry="3" fill="#66bb6a" opacity=".6"/>
+          <path class="kiwi-mouth" d="M70 97 Q80 106 90 97"
+                fill="none" stroke="#1a3a1a" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- left arm (little leaf-shape) -->
+          <g class="kiwi-arm-l" style="transform-origin:22px 120px">
+            <path d="M22 120 Q4 110 2 95" fill="none" stroke="#8bc34a" stroke-width="11" stroke-linecap="round"/>
+            <ellipse cx="2" cy="93" rx="8" ry="6" fill="#c5e1a5" stroke="#558b2f" stroke-width="1.5"/>
+          </g>
+          <!-- right arm -->
+          <g class="kiwi-arm-r" style="transform-origin:138px 120px">
+            <path d="M138 120 Q156 110 158 95" fill="none" stroke="#8bc34a" stroke-width="11" stroke-linecap="round"/>
+            <ellipse cx="158" cy="93" rx="8" ry="6" fill="#c5e1a5" stroke="#558b2f" stroke-width="1.5"/>
+          </g>
+          <!-- tiny leaf on top -->
+          <path d="M80 16 Q90 2 102 10 Q96 24 80 16Z" fill="#4caf50" stroke="#2e7d32" stroke-width="1.2"/>
+          <path d="M80 16 Q70 2 58 10 Q64 24 80 16Z"  fill="#66bb6a" stroke="#2e7d32" stroke-width="1.2"/>
+          <line x1="80" y1="16" x2="80" y2="4" stroke="#2e7d32" stroke-width="1.5"/>
+        </svg>
+        <div class="mascot-bubble" id="kiwi-bubble"></div>
+      </div>
+
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </main>
+
+    <footer class="bottombar">
+      <div class="crumbs" aria-label="Breadcrumbs">
+        <button class="crumb" data-pos="0" aria-label="Breadcrumb 1, not found yet"><span class="crumb-num">1</span></button>
+        <button class="crumb" data-pos="1" aria-label="Breadcrumb 2, not found yet"><span class="crumb-num">2</span></button>
+        <button class="crumb" data-pos="2" aria-label="Breadcrumb 3, not found yet"><span class="crumb-num">3</span></button>
+        <button class="crumb" data-pos="3" aria-label="Breadcrumb 4, not found yet"><span class="crumb-num">4</span></button>
+      </div>
+      <div class="sound">
+        <button id="mute-btn" class="icon-btn" aria-label="Mute sound" aria-pressed="false">&#128264;</button>
+        <input id="volume" type="range" min="0" max="100" value="70" aria-label="Volume">
+      </div>
+    </footer>
+
+    <!-- Intro: cookie rain, then tap to start (also unlocks audio) -->
+    <section id="intro" class="overlay show">
+      <div id="rain" aria-hidden="true"></div>
+      <div class="intro-card">
+        <h1 class="logo">Sugar <span>Crumbs</span></h1>
+        <p class="tagline">Four levels. Four crumbs. One vault.</p>
+        <button id="start-btn" class="btn big">Tap to bake</button>
+      </div>
+    </section>
+
+    <!-- Menu: level select and vault -->
+    <section id="menu" class="overlay" aria-label="Menu">
+      <div class="panel">
+        <h2>Bakery Menu</h2>
+        <ol id="level-list" class="levels"></ol>
+        <div class="menu-actions">
+          <button id="restart-btn" class="btn ghost" hidden>Restart level</button>
+          <button id="vault-btn" class="btn">Open the vault</button>
+          <button id="close-menu" class="btn ghost" hidden>Back to board</button>
+        </div>
+        <p class="help">Swipe or drag a cookie onto a neighbor. You can also tap two cookies,
+          or use the arrow keys with Space.</p>
+      </div>
+    </section>
+
+    <!-- Result modal (loss) -->
+    <section id="result" class="overlay" aria-label="Result">
+      <div class="panel">
+        <h2 id="result-title">Out of moves</h2>
+        <p id="result-text"></p>
+        <div class="menu-actions">
+          <button id="retry-btn" class="btn">Try again</button>
+          <button id="result-menu" class="btn ghost">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Giant cookie that cracks to reveal a breadcrumb -->
+    <section id="reveal" class="overlay" aria-label="Breadcrumb found">
+      <div class="reveal-stage">
+        <div id="giant" aria-hidden="true">
+          <div class="half left"></div>
+          <div class="half right"></div>
+        </div>
+        <div id="slip" class="slip">
+          <p class="slip-title">Breadcrumb <span id="slip-num"></span></p>
+          <p class="slip-label">MD5</p>
+          <code id="slip-hash"></code>
+        </div>
+        <button id="reveal-continue" class="btn">Continue</button>
+      </div>
+    </section>
+
+    <!-- Vault -->
+    <section id="vault" class="overlay" aria-label="Vault">
+      <div class="panel vault-panel">
+        <div class="door-frame" aria-hidden="true">
+          <div id="vault-inside"><span>&#10024;</span></div>
+          <div id="door"><div id="wheel"></div></div>
+        </div>
+        <h2>The Crumb Vault</h2>
+        <p>Every breadcrumb is the MD5 fingerprint of one sweet word. Find the words in the
+          bakery's word list, then join them in breadcrumb order with underscores.</p>
+        <ul id="vault-crumbs" class="vault-crumbs"></ul>
+        <a class="btn ghost small" href="/wordlist.txt" download>Download the word list</a>
+        <form id="vault-form" autocomplete="off">
+          <label for="password" class="sr-only">Vault password</label>
+          <input id="password" name="password" maxlength="200" spellcheck="false"
+                 placeholder="word_word_word_word" required>
+          <button class="btn" type="submit">Turn the wheel</button>
+        </form>
+        <p id="vault-msg" role="status"></p>
+        <div id="vault-prize" hidden>
+          <p>The vault hands you a note:</p>
+          <code id="prize-text"></code>
+        </div>
+        <button id="vault-close" class="btn ghost">Close</button>
+      </div>
+      <div id="confetti" aria-hidden="true"></div>
+    </section>
+
+    <div id="toast" role="alert"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js"
+          integrity="sha512-VMHB/Dy1/3d+djJPdMhxbplbZgbfPNHy+yWCxB1MSrwUEcNE+gnviL/DwlGsh9wwobnRTiQc6ChK2ZoJamshXA=="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="/static/js/art.js"></script>
+  <script src="/static/js/audio.js"></script>
+  <script src="/static/js/fx.js"></script>
+  <script src="/static/js/mascots.js"></script>
+  <script src="/static/js/game.js"></script>
+</body>
+</html>
